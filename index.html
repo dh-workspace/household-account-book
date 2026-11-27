@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f5d4e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="가계부">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>가계부</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f5f3;--surface:#ffffff;--ink:#1d1f23;--muted:#6a6f78;--line:#e2e2de;--accent:#2f5d4e;--accent-ink:#ffffff;--sel:#e9f0ec;--warn:#a65f00;--danger:#b4372d;--ok:#2c7a4b;--out:#b4372d;--in:#2c7a4b;--font:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;--serif:"Noto Serif KR","Apple SD Gothic Neo",Georgia,serif;color-scheme:light}
+@media (prefers-color-scheme: dark){:root{--bg:#141517;--surface:#1b1c1f;--ink:#e8e9eb;--muted:#8f949c;--line:#2a2c30;--accent:#8cc9ae;--accent-ink:#0e1713;--sel:#212b26;--warn:#e0a24a;--danger:#ef8a80;--ok:#79cf9a;--out:#ef8a80;--in:#79cf9a;color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 var(--font);-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hidden{display:none!important}
+main{max-width:760px;margin:0 auto;padding:28px 16px 90px;display:flex;flex-direction:column;gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:6px 14px;min-height:40px}
+.btn:hover{background:var(--sel)}
+.btn.primary{background:transparent;color:var(--accent);border:1px solid var(--accent);font-weight:600}
+.btn.primary:hover{background:var(--sel)}
+.btn.danger{color:var(--out)}
+.btn.small{min-height:32px;padding:2px 10px;font-size:13px}
+h1,h2.title{font-family:var(--serif);letter-spacing:-.01em}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.top h1{margin:0;font-size:24px}
+.tabs{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--surface)}
+.tabs button{border:0;background:transparent;padding:6px 18px;min-height:38px}
+.tabs button[aria-pressed="true"]{background:var(--sel);color:var(--accent);font-weight:600}
+.mbar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mbar h2{margin:0;font-family:var(--serif);font-size:22px;font-variant-numeric:tabular-nums}
+.mbar .btn{width:44px;padding:0}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:hidden}
+.sum>div{padding:16px 18px;border-right:1px solid var(--line)}
+.sum>div:last-child{border-right:0}
+.k{font-size:12.5px;color:var(--muted)}
+.v{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;word-break:break-word;line-height:1.35}
+.s{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;word-break:break-word}
+.out{color:var(--out)}.in{color:var(--in)}
+.rate{padding:10px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13.5px;color:var(--muted)}
+.rate input{width:100px;border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:4px 8px;min-height:34px;text-align:right}
+.cats{padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.cats h3,.day h3,.sec h3{margin:0;font-size:14px;color:var(--muted);font-weight:500}
+.cb{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.cb .bar{height:6px;border-radius:3px;background:var(--bg);overflow:hidden}
+.cb .bar i{display:block;height:100%;background:var(--accent)}
+.cb .a{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px}
+.note{font-size:12.5px;color:var(--muted)}
+form.add{padding:12px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.add>*{min-width:0}
+.add input,.add select,.dlg input,.dlg select,.fl select,.accadd input,.accadd select{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:8px 10px;min-height:40px;width:100%}
+.seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{flex:1;border:0;background:transparent;min-height:38px}
+.seg button[aria-pressed="true"]{background:var(--sel);color:var(--accent);font-weight:600}
+.add .seg{grid-column:span 2}.add .date{grid-column:span 2}.add .amt{grid-column:span 2}
+.add .acc{grid-column:span 3}.add .cat{grid-column:span 3}.add .memo{grid-column:span 6}
+.add .go{grid-column:span 4}.add .xf{grid-column:span 2}
+.fl{display:flex;gap:8px;align-items:center;font-size:13.5px;color:var(--muted)}
+.fl select{width:auto;min-width:160px}
+.day{display:flex;flex-direction:column}
+.day h3{padding:8px 4px 6px}
+.group{overflow:hidden}
+.ent{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;padding:10px 14px;min-height:52px}
+.ent:last-child{border-bottom:0}
+.ent:hover{background:var(--sel)}
+.ent .c{border-radius:6px;padding:0 8px;font-size:12.5px;background:var(--sel);color:var(--accent);white-space:nowrap}
+.ent .m{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:14px}
+.ent .m b{color:var(--ink);font-weight:500}
+.ent .p{text-align:right;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.3}
+.ent .p small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+.empty{padding:28px 16px;color:var(--muted);text-align:center}
+.sec{padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.arow{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;padding:12px 4px;min-height:52px}
+.arow:last-child{border-bottom:0}
+.arow:hover{background:var(--sel)}
+.arow .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.arow .b{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.3}
+.arow .b small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+.accadd{padding:12px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.accadd .nm{grid-column:span 3}.accadd .cu{grid-column:span 1}.accadd .ib{grid-column:span 2}.accadd .go{grid-column:span 6}
+.tot{padding:16px 18px}
+.tot .v{font-size:24px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.stk{padding:12px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.stk>*{min-width:0}
+.stk input,.stk select{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:8px 10px;min-height:40px;width:100%}
+.stk .s2{grid-column:span 2}.stk .s3{grid-column:span 3}.stk .s6{grid-column:span 6}
+.hrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding:12px 14px;border-bottom:1px solid var(--line);align-items:center}
+.hrow:last-child{border-bottom:0}
+.hrow .nm{font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hrow .tag{font-size:12px;color:var(--accent);background:var(--sel);border-radius:6px;padding:0 6px;margin-left:6px}
+.hrow .r{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.hrow .l2{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.hrow .px{width:120px;border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:4px 8px;min-height:32px;text-align:right}
+.hrow .pxw{display:flex;gap:6px;align-items:center;justify-content:flex-end;font-size:12.5px;color:var(--muted)}
+.rates{padding:10px 16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:13.5px;color:var(--muted)}
+.rates label{display:flex;gap:8px;align-items:center}
+.rates input{width:100px;border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:4px 8px;min-height:34px;text-align:right}
+#modal{position:fixed;inset:0;background:rgba(8,10,18,.5);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10;overflow:auto}
+.dlg{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;width:100%;max-width:440px;display:flex;flex-direction:column;gap:10px;max-height:100%;overflow:auto}
+.dlg h3{margin:0;font-size:17px;font-family:var(--serif)}
+.dlg label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+.dlg textarea{width:100%;min-height:140px;border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:8px;font-size:12px;font-family:ui-monospace,Menlo,monospace}
+.dlg .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dlg .row2{display:flex;gap:8px;justify-content:flex-end;margin-top:4px;flex-wrap:wrap}
+.dlg .row2 .gap{margin-right:auto}
+.dlg .hint{font-size:12.5px;color:var(--muted)}
+.banner{background:var(--sel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:13.5px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.banner.err{color:var(--danger)}
+@media (max-width:560px){.sum{grid-template-columns:1fr}.sum>div{border-right:0;border-bottom:1px solid var(--line)}.sum>div:last-child{border-bottom:0}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <h1>가계부</h1>
+    <div class="tabs" role="group" aria-label="화면">
+      <button type="button" data-act="tab" data-v="list" id="t-list">내역</button>
+      <button type="button" data-act="tab" data-v="acc" id="t-acc">계좌</button>
+      <button type="button" data-act="tab" data-v="fx" id="t-fx">환전</button>
+      <button type="button" data-act="tab" data-v="stock" id="t-stock">주식</button>
+    </div>
+  </div>
+  <div id="notice"></div>
+  <div id="view"></div>
+  <div class="actions">
+    <button type="button" class="btn small" data-act="export">백업 내보내기</button>
+    <button type="button" class="btn small" data-act="import">백업 가져오기</button>
+  </div>
+  <p class="note" id="foot" style="text-align:center;margin:0"></p>
+</main>
+<div id="modal" class="hidden" role="dialog" aria-modal="true"></div>
+<input type="file" id="file" accept="application/json,.json" class="hidden">
+
+<script>
+(function(){
+"use strict";
+var KEY="gagyebu.v1";
+var OUT=["식비","교통","생활","학업","여가","통신","기타"], IN=["용돈","아르바이트","장학금","기타 수입"];
+var S, ui={ym:"",tab:"list",type:"out",filter:"all",err:""};
+
+/* ---------- storage layer (swap this out later to sync elsewhere) ---------- */
+function blank(){return {v:2,accounts:{},entries:{},trades:{},prices:{},settings:{rate:0,usd:0},meta:{lastBackup:0}}}
+function norm(d){
+  var b=blank();
+  if(!d||typeof d!=="object")return b;
+  b.accounts=(d.accounts&&typeof d.accounts==="object")?d.accounts:{};
+  b.entries=(d.entries&&typeof d.entries==="object")?d.entries:{};
+  b.trades=(d.trades&&typeof d.trades==="object")?d.trades:{};
+  b.prices=(d.prices&&typeof d.prices==="object")?d.prices:{};
+  b.settings=Object.assign({rate:0,usd:0},d.settings||{});
+  b.meta=Object.assign({lastBackup:0},d.meta||{});
+  return b;
+}
+function load(){
+  try{var r=localStorage.getItem(KEY);if(r)return norm(JSON.parse(r))}catch(e){}
+  return blank();
+}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(S));if(ui.err){ui.err="";notice()}return true}
+  catch(e){ui.err="저장하지 못했어요. 저장 공간을 확인하고, 백업 내보내기를 먼저 해 두세요.";notice();return false}
+}
+
+/* ---------- helpers ---------- */
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function p2(n){return (n<10?"0":"")+n}
+function todayIso(){var d=new Date();return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())}
+function uid(p){return (p||"e")+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function money(n,cur){
+  var d=cur==="USD"?2:0,f=Math.pow(10,d);n=Math.round(n*f)/f;
+  var s=(cur==="JPY"?"¥":cur==="USD"?"$":"₩")+Math.abs(n).toLocaleString("ko-KR",{minimumFractionDigits:d,maximumFractionDigits:d});
+  return n<0?"-"+s:s;
+}
+function rate(){return Number(S.settings.rate)||0}
+function usd(){return Number(S.settings.usd)||0}
+function acc(id){return S.accounts[id]}
+function curOf(id){return acc(id)?acc(id).cur:"KRW"}
+function accName(id){return acc(id)?acc(id).name:"(삭제된 계좌)"}
+function toKrw(n,cur){return cur==="JPY"?(rate()?n*rate():null):cur==="USD"?(usd()?n*usd():null):n}
+function mixed(k,j){var a=[];if(k)a.push(money(k,"KRW"));if(j)a.push(money(j,"JPY"));return a.length?a.join(" · "):"₩0"}
+function accList(includeArchived){
+  return Object.keys(S.accounts).map(function(k){return S.accounts[k]})
+    .filter(function(a){return includeArchived||!a.archived})
+    .sort(function(a,b){return (a.order||0)-(b.order||0)||String(a.name).localeCompare(String(b.name),"ko")});
+}
+function accOpts(sel,keep){
+  return accList(false).concat(keep&&acc(keep)&&acc(keep).archived?[acc(keep)]:[]).map(function(a){
+    return '<option value="'+esc(a.id)+'"'+(a.id===sel?' selected':'')+'>'+esc(a.name)+' ('+(a.cur==="JPY"?"¥":"₩")+')</option>'}).join("");
+}
+function catOpts(type,sel){return (type==="in"?IN:OUT).map(function(c){return '<option'+(c===sel?' selected':'')+'>'+esc(c)+'</option>'}).join("")}
+function balances(){
+  var b={};
+  Object.keys(S.accounts).forEach(function(id){b[id]=Math.round(Number(S.accounts[id].init)||0)});
+  Object.keys(S.entries).forEach(function(k){
+    var e=S.entries[k];
+    if(e.type==="in"){if(b[e.acc]!=null)b[e.acc]+=e.amount}
+    else if(e.type==="out"){if(b[e.acc]!=null)b[e.acc]-=e.amount}
+    else if(e.type==="adj"){if(b[e.acc]!=null)b[e.acc]+=e.amount}
+    else if(e.type==="xfer"){if(b[e.acc]!=null)b[e.acc]-=e.amount;if(b[e.to]!=null)b[e.to]+=e.amountIn}
+  });
+  return b;
+}
+function usedBy(id){
+  return Object.keys(S.entries).some(function(k){var e=S.entries[k];return e.acc===id||e.to===id});
+}
+function intVal(id){var v=Math.round(Number($(id).value));return isFinite(v)?v:NaN}
+
+/* ---------- notice banner ---------- */
+function notice(){
+  var h="";
+  if(ui.err)h+='<div class="banner err">'+esc(ui.err)+'</div>';
+  var has=Object.keys(S.entries).length||Object.keys(S.accounts).length;
+  if(has){
+    var days=S.meta.lastBackup?Math.floor((Date.now()-S.meta.lastBackup)/86400000):null;
+    if(days===null)h+='<div class="banner"><span>아직 백업한 적이 없어요. 기록은 이 기기 안에만 있습니다.</span><button type="button" class="btn small" data-act="export">지금 백업</button></div>';
+    else if(days>=7)h+='<div class="banner"><span>마지막 백업이 '+days+'일 전이에요.</span><button type="button" class="btn small" data-act="export">지금 백업</button></div>';
+  }
+  $("notice").innerHTML=h;
+}
+
+/* ---------- views ---------- */
+function monthEntries(){
+  return Object.keys(S.entries).map(function(k){return S.entries[k]}).filter(function(e){
+    if((e.date||"").slice(0,7)!==ui.ym)return false;
+    if(ui.filter==="all")return true;
+    return e.acc===ui.filter||e.to===ui.filter;
+  });
+}
+function viewList(){
+  var list=monthEntries();
+  var t={out:{KRW:0,JPY:0},in:{KRW:0,JPY:0}};
+  list.forEach(function(e){if(e.type==="out"||e.type==="in")t[e.type][curOf(e.acc)]+=e.amount});
+  function tot(x){return x.KRW+(rate()?x.JPY*rate():0)}
+  function cell(label,x,cls){
+    var main=rate()?money(tot(x),"KRW"):mixed(x.KRW,x.JPY);
+    return '<div><div class="k">'+label+'</div><div class="v '+cls+'">'+esc(main)+'</div>'+(rate()?'<div class="s">'+esc(mixed(x.KRW,x.JPY))+'</div>':'')+'</div>';
+  }
+  var bal={KRW:t.in.KRW-t.out.KRW,JPY:t.in.JPY-t.out.JPY},bm,bs="";
+  if(rate()){var b=bal.KRW+bal.JPY*rate();bm=money(b,"KRW");bs=mixed(bal.KRW,bal.JPY)}
+  else if(bal.KRW<0||bal.JPY<0){bm="-"+mixed(Math.abs(bal.KRW),Math.abs(bal.JPY))}
+  else bm=mixed(bal.KRW,bal.JPY);
+  var h='<div style="display:flex;flex-direction:column;gap:16px">';
+  h+='<div class="mbar"><button type="button" class="btn" data-act="prev" aria-label="이전 달">‹</button><h2>'+ui.ym.slice(0,4)+'년 '+(+ui.ym.slice(5))+'월</h2><button type="button" class="btn" data-act="next" aria-label="다음 달">›</button></div>';
+  h+='<section class="card sum" aria-label="이번 달 합계">'+cell("지출",t.out,"out")+cell("수입",t.in,"in")+'<div><div class="k">수지 (수입−지출)</div><div class="v">'+esc(bm)+'</div>'+(bs?'<div class="s">'+esc(bs)+'</div>':'')+'</div></section>';
+  h+='<div class="card rate"><label for="rate">환율 (1엔 = 몇 원)</label><input id="rate" type="number" inputmode="decimal" step="0.01" min="0" placeholder="예: 9.2" value="'+(rate()||"")+'"><span>'+(rate()?"엔화도 원화로 환산해서 보여 줘요.":"환율을 넣으면 엔화를 원화로 환산해요.")+'</span></div>';
+  var cm={},max=0,miss=false;
+  list.forEach(function(e){if(e.type!=="out")return;var v=toKrw(e.amount,curOf(e.acc));if(v==null){miss=true;return}cm[e.cat]=(cm[e.cat]||0)+v});
+  var cats=Object.keys(cm).sort(function(a,b){return cm[b]-cm[a]});
+  cats.forEach(function(c){max=Math.max(max,cm[c])});
+  h+='<section class="card cats"><h3>분류별 지출</h3>';
+  if(!cats.length)h+='<div class="note">이번 달 지출이 없어요.</div>';
+  cats.forEach(function(c){h+='<div class="cb"><span>'+esc(c)+'</span><span class="bar"><i style="width:'+Math.round(cm[c]/max*100)+'%"></i></span><span class="a">'+esc(money(cm[c],"KRW"))+'</span></div>'});
+  if(miss)h+='<div class="note">엔화 지출은 환율을 넣으면 여기에 포함돼요.</div>';
+  h+='</section>';
+  if(!accList(false).length){
+    h+='<div class="card empty">먼저 <b>계좌</b>를 하나 이상 추가해 주세요.<br><br><button type="button" class="btn primary" data-act="tab" data-v="acc">계좌 추가하러 가기</button></div>';
+  }else{
+    var first=accList(false)[0].id;
+    h+='<form class="card add" id="addf" autocomplete="off">'
+      +'<div class="seg" role="group" aria-label="구분"><button type="button" data-act="type" data-v="out" aria-pressed="'+(ui.type==="out")+'">지출</button><button type="button" data-act="type" data-v="in" aria-pressed="'+(ui.type==="in")+'">수입</button></div>'
+      +'<input class="date" id="ad" type="date" aria-label="날짜" value="'+todayIso()+'">'
+      +'<input class="amt" id="aa" type="number" inputmode="numeric" min="0" step="1" placeholder="금액" aria-label="금액">'
+      +'<select class="acc" id="aacc" aria-label="계좌">'+accOpts(ui.lastAcc||first)+'</select>'
+      +'<select class="cat" id="ac" aria-label="분류">'+catOpts(ui.type,"")+'</select>'
+      +'<input class="memo" id="am" type="text" placeholder="메모 (선택)" aria-label="메모">'
+      +'<button class="btn primary go" type="submit">추가</button>'
+      +'<button type="button" class="btn xf" data-act="xfer-new">이체·환전</button></form>';
+  }
+  var opts='<option value="all">전체 계좌</option>'+accList(true).map(function(a){return '<option value="'+esc(a.id)+'"'+(ui.filter===a.id?' selected':'')+'>'+esc(a.name)+'</option>'}).join("");
+  h+='<div class="fl"><label for="flt">보기</label><select id="flt">'+opts+'</select></div>';
+  var byDay={};
+  list.forEach(function(e){(byDay[e.date]=byDay[e.date]||[]).push(e)});
+  var days=Object.keys(byDay).sort().reverse();
+  if(!days.length)h+='<div class="card empty">이 달에는 기록이 없어요.</div>';
+  days.forEach(function(d){
+    var dt=new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10)),w="일월화수목금토"[dt.getDay()];
+    h+='<section class="day"><h3>'+(+d.slice(5,7))+'월 '+(+d.slice(8,10))+'일 ('+w+')</h3><div class="card group">';
+    byDay[d].sort(function(a,b){return (b.created||0)-(a.created||0)}).forEach(function(e){h+=entRow(e)});
+    h+='</div></section>';
+  });
+  return h+'</div>';
+}
+function entRow(e){
+  var c,m,p,sub="";
+  if(e.type==="xfer"){
+    var fc=curOf(e.acc),tc=curOf(e.to),cross=fc!==tc;
+    c=cross?"환전":"이체";
+    m='<b>'+esc(accName(e.acc))+'</b> → <b>'+esc(accName(e.to))+'</b>'+(e.memo?' · '+esc(e.memo):'');
+    p='<span>'+esc(money(e.amount,fc))+(cross?' → '+esc(money(e.amountIn,tc)):'')+'</span>';
+    if(cross){var r=fc==="KRW"?e.amount/e.amountIn:e.amountIn/e.amount;sub='1엔 = '+r.toFixed(2)+'원'}
+  }else if(e.type==="adj"){
+    c="보정";m='<b>'+esc(accName(e.acc))+'</b>'+(e.memo?' · '+esc(e.memo):'');
+    var cu=curOf(e.acc);p='<span>'+(e.amount>=0?"+":"-")+esc(money(Math.abs(e.amount),cu))+'</span>';
+  }else{
+    var cu2=curOf(e.acc);
+    c=e.cat||"";m='<b>'+esc(accName(e.acc))+'</b>'+(e.memo?' · '+esc(e.memo):'');
+    p='<span class="'+(e.type==="in"?"in":"out")+'">'+(e.type==="in"?"+":"-")+esc(money(e.amount,cu2))+'</span>';
+    if(cu2==="JPY"&&rate())sub='≈ '+money(e.amount*rate(),"KRW");
+  }
+  return '<button type="button" class="ent" data-act="edit" data-id="'+esc(e.id)+'"><span class="c">'+esc(c)+'</span><span class="m">'+m+'</span><span class="p">'+p+(sub?'<small>'+esc(sub)+'</small>':'')+'</span></button>';
+}
+function viewAcc(){
+  var b=balances(),act=accList(false),arch=accList(true).filter(function(a){return a.archived});
+  var k=0,j=0;
+  act.forEach(function(a){if(a.cur==="JPY")j+=b[a.id];else k+=b[a.id]});
+  var h='<div style="display:flex;flex-direction:column;gap:16px">';
+  h+='<section class="card tot"><div class="k">전체 잔액'+(rate()?' (원화 환산)':'')+'</div><div class="v">'+esc(rate()?money(k+j*rate(),"KRW"):mixed(k,j))+'</div>'+(rate()?'<div class="s">'+esc(mixed(k,j))+'</div>':'<div class="s">환율을 넣으면 합쳐서 보여 줘요. (내역 탭에서 입력)</div>')+'</section>';
+  ["KRW","JPY"].forEach(function(cu){
+    var rows=act.filter(function(a){return a.cur===cu});
+    if(!rows.length)return;
+    var sub=rows.reduce(function(s,a){return s+b[a.id]},0);
+    h+='<section class="card sec"><h3>'+(cu==="KRW"?"원화 계좌":"엔화 계좌")+' · 합계 '+esc(money(sub,cu))+'</h3>';
+    rows.forEach(function(a){
+      h+='<button type="button" class="arow" data-act="acc-edit" data-id="'+esc(a.id)+'"><span class="n">'+esc(a.name)+'</span><span class="b '+(b[a.id]<0?"out":"")+'">'+esc(money(b[a.id],cu))+(cu==="JPY"&&rate()?'<small>≈ '+esc(money(b[a.id]*rate(),"KRW"))+'</small>':'')+'</span></button>';
+    });
+    h+='</section>';
+  });
+  if(!act.length)h+='<div class="card empty">아직 계좌가 없어요. 아래에서 추가해 보세요.</div>';
+  h+='<form class="card accadd" id="accf" autocomplete="off"><div class="nm"><input id="an" type="text" placeholder="계좌 이름 (예: 월급통장)" aria-label="계좌 이름" maxlength="40"></div><div class="cu"><select id="au" aria-label="통화"><option value="KRW">₩</option><option value="JPY">¥</option></select></div><div class="ib"><input id="ai" type="number" inputmode="numeric" step="1" placeholder="시작 잔액" aria-label="시작 잔액"></div><button class="btn primary go" type="submit">계좌 추가</button></form>';
+  h+='<p class="note">계좌번호나 비밀번호는 적지 마세요. 이름은 "국민 월급통장"처럼 구분할 수 있게만 적으면 돼요.</p>';
+  if(arch.length){
+    h+='<section class="card sec"><h3>보관한 계좌</h3>';
+    arch.forEach(function(a){h+='<button type="button" class="arow" data-act="acc-edit" data-id="'+esc(a.id)+'"><span class="n">'+esc(a.name)+'</span><span class="b">'+esc(money(b[a.id],a.cur))+'</span></button>'});
+    h+='</section>';
+  }
+  return h+'</div>';
+}
+function viewFx(){
+  var xs=Object.keys(S.entries).map(function(k){return S.entries[k]}).filter(function(e){return e.type==="xfer"&&curOf(e.acc)!==curOf(e.to)}).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:(b.created||0)-(a.created||0)});
+  var buyK=0,buyJ=0,sellJ=0,sellK=0;
+  xs.forEach(function(e){if(curOf(e.acc)==="KRW"){buyK+=e.amount;buyJ+=e.amountIn}else{sellJ+=e.amount;sellK+=e.amountIn}});
+  var h='<div style="display:flex;flex-direction:column;gap:16px">';
+  h+='<section class="card sum" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><div class="k">원 → 엔 환전 합계</div><div class="v">'+esc(money(buyK,"KRW"))+'</div><div class="s">'+esc(money(buyJ,"JPY"))+' 받음</div></div><div><div class="k">평균 환율 (1엔 = 몇 원)</div><div class="v">'+(buyJ?(buyK/buyJ).toFixed(2)+'원':'-')+'</div><div class="s">'+(buyJ&&rate()?'지금 입력한 환율 '+rate()+'원 대비 '+(((rate()/(buyK/buyJ))-1)*100>=0?"+":"")+(((rate()/(buyK/buyJ))-1)*100).toFixed(1)+'%':'환율을 입력하면 비교해요')+'</div></div></section>';
+  if(sellJ)h+='<p class="note">엔 → 원 환전: '+esc(money(sellJ,"JPY"))+' → '+esc(money(sellK,"KRW"))+' (평균 1엔 = '+(sellK/sellJ).toFixed(2)+'원)</p>';
+  h+='<div><button type="button" class="btn primary" data-act="xfer-new" data-fx="1">환전 기록 추가</button></div>';
+  if(!xs.length)h+='<div class="card empty">아직 환전 기록이 없어요.</div>';
+  else{
+    h+='<section class="card group">';
+    xs.forEach(function(e){h+=entRow(e)});
+    h+='</section>';
+  }
+  h+='<p class="note">환전 기록은 두 계좌 사이의 이체로 저장돼서 지출·수입 합계에는 포함되지 않아요. 날짜는 내역에 표시된 날짜 기준입니다.</p>';
+  return h+'</div>';
+}
+/* ---------- stocks ---------- */
+var MKT={KR:{name:"한국",cur:"KRW"},US:{name:"미국",cur:"USD"},JP:{name:"일본",cur:"JPY"}};
+function tradeList(){
+  return Object.keys(S.trades).map(function(k){return S.trades[k]}).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:(a.created||0)-(b.created||0)});
+}
+function symKey(t){return t.mkt+":"+t.sym}
+function calcSym(trades){
+  var qty=0,cost=0,real=0,ok=true;
+  trades.forEach(function(t){
+    if(t.side==="buy"){qty+=t.qty;cost+=t.qty*t.price+(t.fee||0)}
+    else{
+      if(t.qty>qty+1e-9){ok=false;return}
+      var avg=qty?cost/qty:0;
+      real+=t.qty*t.price-(t.fee||0)-avg*t.qty;cost-=avg*t.qty;qty-=t.qty;
+      if(qty<1e-9){qty=0;cost=0}
+    }
+  });
+  return {qty:qty,cost:cost,real:real,ok:ok};
+}
+function positions(){
+  var g={};
+  tradeList().forEach(function(t){var k=symKey(t);(g[k]=g[k]||{key:k,mkt:t.mkt,sym:t.sym,name:t.name||"",cur:MKT[t.mkt].cur,trades:[]});g[k].trades.push(t);if(t.name)g[k].name=t.name});
+  return Object.keys(g).map(function(k){
+    var p=g[k],c=calcSym(p.trades);
+    p.qty=c.qty;p.cost=c.cost;p.real=c.real;p.avg=c.qty?c.cost/c.qty:0;
+    var pr=S.prices[k];p.price=pr&&Number(pr.price)>0?Number(pr.price):0;p.priceAt=pr?pr.at:"";
+    p.evalv=p.price?p.qty*p.price:null;
+    return p;
+  }).sort(function(a,b){return String(a.sym).localeCompare(String(b.sym))});
+}
+function symOk(key){
+  return calcSym(tradeList().filter(function(t){return symKey(t)===key})).ok;
+}
+function fmtQty(q){return Number(q).toLocaleString("ko-KR",{maximumFractionDigits:6})}
+function pct(n){return (n>=0?"+":"")+n.toFixed(2)+"%"}
+function viewStock(){
+  var ps=positions(),held=ps.filter(function(p){return p.qty>0}),done=ps.filter(function(p){return p.qty===0});
+  var costK=0,evalK=0,realK=0,missing=false,noPrice=false;
+  held.forEach(function(p){
+    var c=toKrw(p.cost,p.cur);if(c==null)missing=true;else costK+=c;
+    if(p.evalv==null)noPrice=true;else{var e=toKrw(p.evalv,p.cur);if(e==null)missing=true;else evalK+=e}
+  });
+  ps.forEach(function(p){var r=toKrw(p.real,p.cur);if(r==null){if(p.real)missing=true}else realK+=r});
+  var costP=0;held.forEach(function(p){if(p.evalv!=null){var c=toKrw(p.cost,p.cur);if(c!=null)costP+=c}});
+  var unreal=evalK-costP;
+  var h='<div style="display:flex;flex-direction:column;gap:16px">';
+  h+='<div class="card rates"><label>엔 환율 (1엔 = 원)<input id="rate" type="number" inputmode="decimal" step="0.01" min="0" placeholder="9.2" value="'+(rate()||"")+'"></label><label>달러 환율 (1달러 = 원)<input id="usd" type="number" inputmode="decimal" step="0.01" min="0" placeholder="1400" value="'+(usd()||"")+'"></label><span>입력하면 외화 종목을 원화로 합쳐 보여 줘요.</span></div>';
+  h+='<section class="card sum"><div><div class="k">평가금액 (원화)</div><div class="v">'+(held.length&&!noPrice?esc(money(evalK,"KRW")):'-')+'</div><div class="s">매입 '+esc(money(costK,"KRW"))+'</div></div>'
+    +'<div><div class="k">평가손익</div><div class="v '+(unreal>=0?"in":"out")+'">'+(held.length&&!noPrice&&costP?esc((unreal>=0?"+":"-")+money(Math.abs(unreal),"KRW")):'-')+'</div><div class="s">'+(held.length&&!noPrice&&costP?esc(pct(unreal/costP*100)):'현재가를 입력하면 계산돼요')+'</div></div>'
+    +'<div><div class="k">실현손익 (판 것)</div><div class="v '+(realK>=0?"in":"out")+'">'+esc((realK>=0?"+":"-")+money(Math.abs(realK),"KRW"))+'</div><div class="s">수수료 반영</div></div></section>';
+  if(missing)h+='<p class="note">환율이 없는 외화 종목은 위 합계에서 빠졌어요. 위에서 환율을 입력해 주세요.</p>';
+  if(noPrice&&held.length)h+='<p class="note">현재가가 없는 종목이 있어서 평가금액과 평가손익은 아직 합계에 나오지 않아요.</p>';
+  h+='<form class="card stk" id="tradef" autocomplete="off">'
+    +'<select class="s2" id="tm" aria-label="시장">'+Object.keys(MKT).map(function(m){return '<option value="'+m+'"'+(ui.mkt===m?' selected':'')+'>'+MKT[m].name+' ('+(MKT[m].cur==="KRW"?"₩":MKT[m].cur==="JPY"?"¥":"$")+')</option>'}).join("")+'</select>'
+    +'<input class="s2" id="ts" type="text" placeholder="종목 코드 (005930, AAPL, 7203)" aria-label="종목 코드" maxlength="20">'
+    +'<input class="s2" id="tn" type="text" placeholder="종목 이름 (선택)" aria-label="종목 이름" maxlength="40">'
+    +'<div class="seg s2" role="group" aria-label="구분"><button type="button" data-act="side" data-v="buy" aria-pressed="'+(ui.side!=="sell")+'">매수</button><button type="button" data-act="side" data-v="sell" aria-pressed="'+(ui.side==="sell")+'">매도</button></div>'
+    +'<input class="s2" id="td" type="date" value="'+todayIso()+'" aria-label="날짜">'
+    +'<input class="s2" id="tq" type="number" inputmode="decimal" step="any" min="0" placeholder="수량" aria-label="수량">'
+    +'<input class="s2" id="tp" type="number" inputmode="decimal" step="any" min="0" placeholder="체결 가격 (1주당)" aria-label="체결 가격">'
+    +'<input class="s2" id="tf" type="number" inputmode="decimal" step="any" min="0" placeholder="수수료·세금 (선택)" aria-label="수수료">'
+    +'<input class="s2" id="tmm" type="text" placeholder="메모 (선택)" aria-label="메모">'
+    +'<button class="btn primary s6" type="submit">기록 추가</button></form>';
+  h+='<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button type="button" class="btn" data-act="fetch-px"'+(ui.fetching?' disabled':'')+'>'+(ui.fetching?'불러오는 중…':'시세 불러오기 (Yahoo)')+'</button><span class="note">'+esc(ui.pxMsg||"")+'</span></div>';
+  h+='<section class="card" aria-label="보유 종목">';
+  if(!held.length)h+='<div class="empty">보유 중인 종목이 없어요. 위에서 매수를 기록해 보세요.</div>';
+  held.forEach(function(p){
+    var ev=p.evalv,pl=ev!=null?ev-p.cost:null;
+    h+='<div class="hrow"><div class="nm">'+esc(p.name||p.sym)+'<span class="tag">'+esc(MKT[p.mkt].name)+' '+esc(p.sym)+'</span></div>'
+      +'<div class="r">'+(ev!=null?esc(money(ev,p.cur)):'현재가 필요')+(ev!=null&&p.cur!=="KRW"&&toKrw(ev,p.cur)!=null?'<div class="l2">≈ '+esc(money(toKrw(ev,p.cur),"KRW"))+'</div>':'')+'</div>'
+      +'<div class="l2">'+esc(fmtQty(p.qty))+'주 · 평단 '+esc(money(p.avg,p.cur))+' · 매입 '+esc(money(p.cost,p.cur))+'</div>'
+      +'<div class="l2 r" style="font-weight:500">'+(pl!=null?'<span class="'+(pl>=0?"in":"out")+'">'+esc((pl>=0?"+":"-")+money(Math.abs(pl),p.cur))+' ('+esc(pct(pl/p.cost*100))+')</span>':'')+'</div>'
+      +'<div class="l2">현재가 '+(p.priceAt?'· 입력 '+esc(p.priceAt.slice(5).replace("-","/")):'')+'</div>'
+      +'<div class="pxw"><input class="px" type="number" inputmode="decimal" step="any" min="0" data-key="'+esc(p.key)+'" value="'+(p.price||"")+'" placeholder="현재가" aria-label="'+esc(p.sym)+' 현재가"></div></div>';
+  });
+  h+='</section>';
+  if(done.length){
+    h+='<section class="card sec"><h3>정리한 종목 (전부 판 것)</h3>';
+    done.forEach(function(p){h+='<div class="hrow" style="border:0;padding:6px 0"><div class="nm">'+esc(p.name||p.sym)+'<span class="tag">'+esc(MKT[p.mkt].name)+' '+esc(p.sym)+'</span></div><div class="r '+(p.real>=0?"in":"out")+'">'+esc((p.real>=0?"+":"-")+money(Math.abs(p.real),p.cur))+'</div></div>'});
+    h+='</section>';
+  }
+  var ts=tradeList().reverse();
+  h+='<section class="sec" style="padding:0"><h3 style="padding:0 4px">거래 내역</h3>';
+  if(!ts.length)h+='<div class="card empty">아직 거래 기록이 없어요.</div>';
+  else{
+    h+='<div class="card group">';
+    ts.forEach(function(t){
+      var cur=MKT[t.mkt].cur;
+      h+='<button type="button" class="ent" data-act="trade-edit" data-id="'+esc(t.id)+'"><span class="c">'+(t.side==="buy"?"매수":"매도")+'</span><span class="m"><b>'+esc(t.name||t.sym)+'</b> · '+esc(t.date.slice(5).replace("-","/"))+(t.memo?' · '+esc(t.memo):'')+'</span><span class="p"><span class="'+(t.side==="buy"?"out":"in")+'">'+esc(fmtQty(t.qty))+'주 × '+esc(money(t.price,cur))+'</span>'+(t.fee?'<small>수수료 '+esc(money(t.fee,cur))+'</small>':'')+'</span></button>';
+    });
+    h+='</div>';
+  }
+  h+='</section><p class="note">평단은 이동평균 방식(살 때마다 평균을 새로 계산)이에요. 증권사 앱의 값과 수수료·세금 처리 방식이 다르면 조금 다를 수 있어요. 현재가는 직접 입력하고, 주식 기록은 계좌 잔액과 연결되지 않아요.</p>';
+  return h+'</div>';
+}
+function ySyms(p){return p.mkt==="KR"?[p.sym+".KS",p.sym+".KQ"]:p.mkt==="JP"?[p.sym+".T"]:[p.sym]}
+async function yPrice(sym){
+  var r=await fetch("https://query1.finance.yahoo.com/v8/finance/chart/"+encodeURIComponent(sym)+"?interval=1d&range=1d");
+  if(!r.ok)throw new Error("HTTP "+r.status);
+  var j=await r.json(),m=j&&j.chart&&j.chart.result&&j.chart.result[0]&&j.chart.result[0].meta;
+  var v=m&&Number(m.regularMarketPrice);
+  if(!(v>0))throw new Error("no price");
+  return v;
+}
+async function fetchPrices(){
+  var held=positions().filter(function(p){return p.qty>0});
+  if(!held.length){ui.pxMsg="보유 종목이 없어요.";render();return}
+  ui.fetching=true;ui.pxMsg="";render();
+  var ok=0,fail=[],net=false;
+  for(var i=0;i<held.length;i++){
+    var p=held[i],got=false;
+    for(var j=0;j<ySyms(p).length&&!got;j++){
+      try{var v=await yPrice(ySyms(p)[j]);S.prices[p.key]={price:v,at:todayIso()};ok++;got=true}
+      catch(e){if(e instanceof TypeError)net=true}
+    }
+    if(!got)fail.push(p.sym);
+  }
+  ui.fetching=false;save();
+  ui.pxMsg=ok?(ok+"개 불러왔어요."+(fail.length?" 실패: "+fail.join(", ")+" (직접 입력해 주세요)":"")):(net?"불러오지 못했어요. 이 환경에서는 Yahoo 접속이 막혀 있어요. 현재가를 직접 입력해 주세요.":"불러오지 못했어요. 종목 코드를 확인하거나 직접 입력해 주세요.");
+  render();
+}
+function modalTrade(t){
+  openModal('<form class="dlg" id="mf-trade"><h3>거래 수정</h3><div class="hint">'+esc(MKT[t.mkt].name)+' · '+esc(t.sym)+' (종목과 시장은 바꿀 수 없어요. 잘못 넣었다면 삭제하고 다시 기록해 주세요.)</div>'
+   +'<div class="two"><label>구분<select id="mside"><option value="buy"'+(t.side==="buy"?' selected':'')+'>매수</option><option value="sell"'+(t.side==="sell"?' selected':'')+'>매도</option></select></label><label>날짜<input id="md" type="date" value="'+esc(t.date)+'"></label></div>'
+   +'<div class="two"><label>수량<input id="mq" type="number" inputmode="decimal" step="any" min="0" value="'+esc(t.qty)+'"></label><label>체결 가격<input id="mp" type="number" inputmode="decimal" step="any" min="0" value="'+esc(t.price)+'"></label></div>'
+   +'<div class="two"><label>수수료·세금<input id="mf" type="number" inputmode="decimal" step="any" min="0" value="'+esc(t.fee||0)+'"></label><label>종목 이름<input id="mnm" type="text" value="'+esc(t.name||"")+'" maxlength="40"></label></div>'
+   +'<label>메모<input id="mm" type="text" value="'+esc(t.memo||"")+'"></label>'
+   +'<div class="row2"><button type="button" class="btn danger gap" data-act="m-del">삭제</button><button type="button" class="btn" data-act="m-cancel">취소</button><button type="submit" class="btn primary">저장</button></div></form>');
+  $("modal")._ctx={id:t.id,trade:true};
+}
+function render(){
+  ["list","acc","fx","stock"].forEach(function(v){$("t-"+v).setAttribute("aria-pressed",ui.tab===v)});
+  var keepRate=document.activeElement&&document.activeElement.id==="rate";
+  var keep={};["aa","am","ad","aacc","tm","ts","tn","td","tq","tp","tf","tmm"].forEach(function(i){var el=$(i);if(el)keep[i]=el.value});
+  $("view").innerHTML=ui.tab==="list"?viewList():ui.tab==="acc"?viewAcc():ui.tab==="fx"?viewFx():viewStock();
+  Object.keys(keep).forEach(function(i){var el=$(i);if(el&&keep[i]!=="")el.value=keep[i]});
+  if(keepRate){var r=$("rate");if(r){r.focus();var l=r.value.length;try{r.setSelectionRange(l,l)}catch(e){}}}
+  notice();
+  $("foot").textContent="기록은 이 기기의 브라우저 안에 저장돼요. 정기적으로 백업해 주세요.";
+}
+
+/* ---------- modals ---------- */
+function openModal(html){var m=$("modal");m.innerHTML=html;m.classList.remove("hidden");var f=m.querySelector("input,select,textarea");if(f&&f.type!=="file")f.focus()}
+function closeModal(){var m=$("modal");m.classList.add("hidden");m.innerHTML="";m._ctx=null}
+function modalEntry(e){
+  var m;
+  openModal('<form class="dlg" id="mf-entry"><h3>내역 수정</h3>'
+   +'<div class="two"><label>구분<select id="mty"><option value="out"'+(e.type==="out"?' selected':'')+'>지출</option><option value="in"'+(e.type==="in"?' selected':'')+'>수입</option></select></label>'
+   +'<label>날짜<input id="md" type="date" value="'+esc(e.date)+'"></label></div>'
+   +'<label>계좌<select id="macc">'+accOpts(e.acc,e.acc)+'</select></label>'
+   +'<div class="two"><label>금액<input id="ma" type="number" inputmode="numeric" min="0" step="1" value="'+esc(e.amount)+'"></label>'
+   +'<label>분류<select id="mc">'+catOpts(e.type,e.cat)+'</select></label></div>'
+   +'<label>메모<input id="mm" type="text" value="'+esc(e.memo||"")+'"></label>'
+   +'<div class="row2"><button type="button" class="btn danger gap" data-act="m-del">삭제</button><button type="button" class="btn" data-act="m-cancel">취소</button><button type="submit" class="btn primary">저장</button></div></form>');
+  $("modal")._ctx={id:e.id};
+}
+function modalAdjEdit(e){
+  openModal('<form class="dlg" id="mf-adjedit"><h3>잔액 보정 내역</h3><div class="hint">'+esc(accName(e.acc))+' · 이 보정은 지출·수입 합계에 들어가지 않아요.</div>'
+   +'<div class="two"><label>날짜<input id="md" type="date" value="'+esc(e.date)+'"></label><label>증감 금액 (+/−)<input id="ma" type="number" inputmode="numeric" step="1" value="'+esc(e.amount)+'"></label></div>'
+   +'<label>메모<input id="mm" type="text" value="'+esc(e.memo||"")+'"></label>'
+   +'<div class="row2"><button type="button" class="btn danger gap" data-act="m-del">삭제</button><button type="button" class="btn" data-act="m-cancel">취소</button><button type="submit" class="btn primary">저장</button></div></form>');
+  $("modal")._ctx={id:e.id};
+}
+function modalXfer(e,fx){
+  var list=accList(false);
+  if(list.length<2&&!e){openModal('<div class="dlg"><h3>이체·환전</h3><div class="hint">계좌가 두 개 이상 있어야 해요. 계좌 탭에서 먼저 추가해 주세요.</div><div class="row2"><button type="button" class="btn" data-act="m-cancel">닫기</button></div></div>');return}
+  var from=e?e.acc:list[0].id,to=e?e.to:(list.find?(list.find(function(a){return fx?a.cur!==acc(from).cur:a.id!==from})||list[1]):list[1]).id;
+  openModal('<form class="dlg" id="mf-xfer"><h3>'+(e?"이체·환전 수정":"이체·환전")+'</h3>'
+   +'<div class="hint">한 계좌에서 다른 계좌로 옮기는 돈이에요. 지출·수입에는 포함되지 않아요. 원↔엔 계좌 사이면 환전으로 기록돼요.</div>'
+   +'<label>날짜<input id="md" type="date" value="'+esc(e?e.date:todayIso())+'"></label>'
+   +'<div class="two"><label>보내는 계좌<select id="xf">'+accOpts(from,from)+'</select></label><label>받는 계좌<select id="xt">'+accOpts(to,to)+'</select></label></div>'
+   +'<div class="two"><label id="xl1">보낸 금액<input id="xa" type="number" inputmode="numeric" min="0" step="1" value="'+(e?esc(e.amount):"")+'"></label><label id="xl2">받은 금액<input id="xi" type="number" inputmode="numeric" min="0" step="1" value="'+(e?esc(e.amountIn):"")+'"></label></div>'
+   +'<div class="hint" id="xr"></div>'
+   +'<label>메모<input id="mm" type="text" value="'+esc(e?e.memo||"":"")+'"></label>'
+   +'<div class="row2">'+(e?'<button type="button" class="btn danger gap" data-act="m-del">삭제</button>':'')+'<button type="button" class="btn" data-act="m-cancel">취소</button><button type="submit" class="btn primary">저장</button></div></form>');
+  $("modal")._ctx={id:e?e.id:null};
+  xferSync();
+}
+function xferSync(){
+  if(!$("xf"))return;
+  var f=acc($("xf").value),t=acc($("xt").value);if(!f||!t)return;
+  var cross=f.cur!==t.cur;
+  $("xl2").classList.toggle("hidden",!cross);
+  $("xl1").firstChild.nodeValue=cross?"보낸 금액 ("+(f.cur==="JPY"?"¥":"₩")+")":"금액 ("+(f.cur==="JPY"?"¥":"₩")+")";
+  if(cross)$("xl2").firstChild.nodeValue="받은 금액 ("+(t.cur==="JPY"?"¥":"₩")+")";
+  var a=Number($("xa").value),i=Number($("xi").value),h="";
+  if(cross&&a>0&&i>0){var r=f.cur==="KRW"?a/i:i/a;h="환율: 1엔 = "+r.toFixed(2)+"원"}
+  $("xr").textContent=h;
+}
+function modalAcc(a){
+  var b=balances()[a.id];
+  openModal('<form class="dlg" id="mf-acc"><h3>계좌 수정</h3>'
+   +'<label>이름<input id="an2" type="text" value="'+esc(a.name)+'" maxlength="40"></label>'
+   +'<label>시작 잔액 ('+(a.cur==="JPY"?"¥":"₩")+')<input id="ai2" type="number" inputmode="numeric" step="1" value="'+esc(Math.round(a.init||0))+'"></label>'
+   +'<div class="hint">현재 잔액: <b>'+esc(money(b,a.cur))+'</b> · 통화는 바꿀 수 없어요.</div>'
+   +'<div class="row2"><button type="button" class="btn" data-act="adj-new" data-id="'+esc(a.id)+'">잔액 보정…</button><button type="button" class="btn" data-act="acc-arch" data-id="'+esc(a.id)+'">'+(a.archived?'보관 해제':'보관')+'</button>'
+   +(usedBy(a.id)?'':'<button type="button" class="btn danger" data-act="acc-del" data-id="'+esc(a.id)+'">삭제</button>')+'</div>'
+   +'<div class="row2"><button type="button" class="btn" data-act="m-cancel">취소</button><button type="submit" class="btn primary">저장</button></div></form>');
+  $("modal")._ctx={id:a.id};
+}
+function modalAdj(a){
+  var b=balances()[a.id];
+  openModal('<form class="dlg" id="mf-adj"><h3>잔액 보정</h3><div class="hint">'+esc(a.name)+' · 지금 계산된 잔액 <b>'+esc(money(b,a.cur))+'</b><br>은행 앱에 보이는 실제 잔액을 넣으면 차이만큼 "보정" 내역으로 기록돼요. 지출·수입 합계에는 들어가지 않아요.</div>'
+   +'<label>실제 잔액 ('+(a.cur==="JPY"?"¥":"₩")+')<input id="aj" type="number" inputmode="numeric" step="1" value="'+esc(b)+'"></label>'
+   +'<div class="row2"><button type="button" class="btn" data-act="m-cancel">취소</button><button type="submit" class="btn primary">보정</button></div></form>');
+  $("modal")._ctx={id:a.id};
+}
+function modalExport(){
+  var json=JSON.stringify(S,null,1);
+  openModal('<div class="dlg" id="mf-export"><h3>백업 내보내기</h3><div class="hint">파일로 저장하거나 글자로 복사해서 안전한 곳에 보관하세요.</div><textarea id="exj" readonly>'+esc(json)+'</textarea>'
+   +'<div class="row2"><button type="button" class="btn" data-act="m-cancel">닫기</button><button type="button" class="btn" data-act="copy">복사</button><button type="button" class="btn primary" data-act="save-file">파일로 저장</button></div></div>');
+}
+function modalImport(data){
+  openModal('<div class="dlg"><h3>백업 가져오기</h3><div class="hint">계좌 '+Object.keys(data.accounts).length+'개, 내역 '+Object.keys(data.entries).length+'건이 들어 있어요.<br><b>합치기</b>: 같은 번호의 계좌·내역은 덮어쓰고 나머지는 유지<br><b>모두 교체</b>: 지금 기록을 지우고 백업으로 바꿈</div>'
+   +'<div class="row2"><button type="button" class="btn" data-act="m-cancel">취소</button><button type="button" class="btn" data-act="imp-merge">합치기</button><button type="button" class="btn danger" data-act="imp-replace">모두 교체</button></div></div>');
+  $("modal")._ctx={data:data};
+}
+
+/* ---------- actions ---------- */
+function markBackup(){S.meta.lastBackup=Date.now();save()}
+function download(){
+  try{
+    var blob=new Blob([JSON.stringify(S,null,1)],{type:"application/json"});
+    var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="gagyebu-"+todayIso()+".json";
+    document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);
+    markBackup();render();
+  }catch(e){ui.err="파일로 저장하지 못했어요. 복사 버튼을 써 주세요.";notice()}
+}
+function shift(n){
+  var y=+ui.ym.slice(0,4),m=+ui.ym.slice(5)-1+n,d=new Date(y,m,1);
+  ui.ym=d.getFullYear()+"-"+p2(d.getMonth()+1);render();
+}
+function setType(v){ui.type=v;render()}
+
+document.addEventListener("click",function(ev){
+  var b=ev.target.closest("[data-act]");if(!b)return;
+  var a=b.getAttribute("data-act"),id=b.getAttribute("data-id"),ctx=$("modal")._ctx||{};
+  if(a==="tab"){ui.tab=b.getAttribute("data-v");closeModal();render()}
+  else if(a==="prev")shift(-1);
+  else if(a==="next")shift(1);
+  else if(a==="type")setType(b.getAttribute("data-v"));
+  else if(a==="edit"){var e=S.entries[id];if(!e)return;e.type==="xfer"?modalXfer(e):e.type==="adj"?modalAdjEdit(e):modalEntry(e)}
+  else if(a==="xfer-new")modalXfer(null,!!b.getAttribute("data-fx"));
+  else if(a==="acc-edit"){if(acc(id))modalAcc(acc(id))}
+  else if(a==="adj-new"){if(acc(id))modalAdj(acc(id))}
+  else if(a==="acc-arch"){var ac=acc(id);if(ac){ac.archived=!ac.archived;save();closeModal();render()}}
+  else if(a==="acc-del"){if(acc(id)&&!usedBy(id)){delete S.accounts[id];save();closeModal();render()}}
+  else if(a==="m-cancel")closeModal();
+  else if(a==="fetch-px"){if(!ui.fetching)fetchPrices()}
+  else if(a==="side"){ui.side=b.getAttribute("data-v");render()}
+  else if(a==="trade-edit"){var tr=S.trades[id];if(tr)modalTrade(tr)}
+  else if(a==="m-del"){
+    if(ctx.trade){
+      var old=S.trades[ctx.id];if(!old)return;
+      delete S.trades[ctx.id];
+      if(!symOk(symKey(old))){S.trades[ctx.id]=old;closeModal();ui.err="이 매수를 지우면 그 뒤의 매도 수량이 맞지 않아요. 매도를 먼저 수정하거나 지워 주세요.";notice();return}
+      save();closeModal();render();
+    }else if(ctx.id){delete S.entries[ctx.id];save();closeModal();render()}
+  }
+  else if(a==="export")modalExport();
+  else if(a==="save-file")download();
+  else if(a==="copy"){var t=$("exj");t.select();try{navigator.clipboard.writeText(t.value).then(markBackup,function(){document.execCommand("copy");markBackup()})}catch(e){try{document.execCommand("copy");markBackup()}catch(e2){}}render()}
+  else if(a==="import")$("file").click();
+  else if(a==="imp-merge"||a==="imp-replace"){
+    var d=ctx.data;if(!d)return;
+    if(a==="imp-replace"){var keep=S.meta.lastBackup;S=norm(d);S.meta.lastBackup=keep}
+    else{
+      Object.keys(d.accounts).forEach(function(k){S.accounts[k]=d.accounts[k]});
+      Object.keys(d.entries).forEach(function(k){S.entries[k]=d.entries[k]});
+      Object.keys(d.trades||{}).forEach(function(k){S.trades[k]=d.trades[k]});
+      Object.keys(d.prices||{}).forEach(function(k){S.prices[k]=d.prices[k]});
+      if(d.settings&&Number(d.settings.rate))S.settings.rate=Number(d.settings.rate);
+      if(d.settings&&Number(d.settings.usd))S.settings.usd=Number(d.settings.usd);
+    }
+    save();closeModal();render();
+  }
+});
+document.addEventListener("change",function(ev){
+  var t=ev.target;
+  if(t.id==="rate"){var v=Number(t.value);S.settings.rate=v>0?v:0;save();setTimeout(render,0)}
+  else if(t.id==="usd"){var uv=Number(t.value);S.settings.usd=uv>0?uv:0;save();setTimeout(render,0)}
+  else if(t.id==="tm"){ui.mkt=t.value}
+  else if(t.classList&&t.classList.contains("px")){
+    var key=t.getAttribute("data-key"),pv=Number(t.value);
+    if(pv>0)S.prices[key]={price:pv,at:todayIso()};else delete S.prices[key];
+    save();setTimeout(render,0);
+  }
+  else if(t.id==="flt"){ui.filter=t.value;render()}
+  else if(t.id==="mty"&&$("mc")){$("mc").innerHTML=catOpts(t.value,"")}
+  else if(t.id==="xf"||t.id==="xt"){xferSync()}
+  else if(t.id==="aacc"){ui.lastAcc=t.value}
+  else if(t.id==="file"){
+    var f=t.files&&t.files[0];t.value="";if(!f)return;
+    var r=new FileReader();
+    r.onload=function(){
+      try{var d=JSON.parse(String(r.result));if(!d||typeof d!=="object"||!d.entries||!d.accounts)throw 0;modalImport(norm(d))}
+      catch(e){ui.err="백업 파일을 읽지 못했어요. 이 앱에서 내보낸 파일인지 확인해 주세요.";notice()}
+    };
+    r.readAsText(f);
+  }
+});
+document.addEventListener("input",function(ev){if(ev.target.id==="xa"||ev.target.id==="xi")xferSync()});
+document.addEventListener("submit",function(ev){
+  var f=ev.target,id=f.id;ev.preventDefault();
+  var ctx=$("modal")._ctx||{};
+  if(id==="addf"){
+    var amt=intVal("aa");if(!(amt>0))return;
+    var ac=$("aacc").value;if(!acc(ac))return;
+    var date=$("ad").value||todayIso();
+    var e={id:uid(),date:date,type:ui.type,acc:ac,amount:amt,cat:$("ac").value,memo:$("am").value.trim(),created:Date.now()};
+    S.entries[e.id]=e;ui.lastAcc=ac;ui.ym=date.slice(0,7);save();render();
+    var el=$("aa");if(el)el.focus();
+  }else if(id==="tradef"){
+    var sym=$("ts").value.trim().toUpperCase(),qty=Number($("tq").value),px=Number($("tp").value),fee=Number($("tf").value)||0;
+    if(!sym||!(qty>0)||!(px>0)){ui.err="종목 코드, 수량, 체결 가격을 입력해 주세요.";notice();return}
+    var side=ui.side==="sell"?"sell":"buy",mk=$("tm").value;
+    var t={id:uid("t"),date:$("td").value||todayIso(),mkt:mk,sym:sym,name:$("tn").value.trim(),side:side,qty:qty,price:px,fee:fee,memo:$("tmm").value.trim(),created:Date.now()};
+    S.trades[t.id]=t;
+    if(!symOk(symKey(t))){delete S.trades[t.id];ui.err="가지고 있는 수량보다 많이 팔 수는 없어요. 수량이나 날짜를 확인해 주세요.";notice();return}
+    ui.mkt=mk;save();render();
+    ["ts","tn","tq","tp","tf","tmm"].forEach(function(i){var el=$(i);if(el)el.value=""});
+    var f1=$("ts");if(f1)f1.focus();
+  }else if(id==="mf-trade"){
+    var o=S.trades[ctx.id];if(!o)return;
+    var bk=Object.assign({},o),nq=Number($("mq").value),np=Number($("mp").value);
+    if(!(nq>0)||!(np>0))return;
+    o.side=$("mside").value;o.date=$("md").value||o.date;o.qty=nq;o.price=np;o.fee=Number($("mf").value)||0;o.name=$("mnm").value.trim();o.memo=$("mm").value.trim();
+    if(!symOk(symKey(o))){S.trades[ctx.id]=bk;closeModal();ui.err="수정하면 그 뒤의 매도 수량이 맞지 않아요. 수량이나 날짜를 확인해 주세요.";notice();return}
+    save();closeModal();render();
+  }else if(id==="accf"){
+    var nm=$("an").value.trim();if(!nm)return;
+    var ib=Math.round(Number($("ai").value)||0);
+    var a={id:uid("a"),name:nm,cur:$("au").value,init:ib,order:Object.keys(S.accounts).length,archived:false};
+    S.accounts[a.id]=a;save();render();
+  }else if(id==="mf-entry"){
+    var e2=S.entries[ctx.id],am=intVal("ma");if(!e2||!(am>0))return;
+    e2.type=$("mty").value;e2.date=$("md").value||e2.date;e2.acc=$("macc").value;e2.amount=am;e2.cat=$("mc").value;e2.memo=$("mm").value.trim();
+    save();closeModal();render();
+  }else if(id==="mf-adjedit"){
+    var e3=S.entries[ctx.id],av=intVal("ma");if(!e3||!isFinite(av)||av===0)return;
+    e3.date=$("md").value||e3.date;e3.amount=av;e3.memo=$("mm").value.trim();save();closeModal();render();
+  }else if(id==="mf-xfer"){
+    var fr=$("xf").value,to=$("xt").value,A=intVal("xa");
+    if(!acc(fr)||!acc(to)||fr===to||!(A>0)){$("xr").textContent="보내는 계좌와 받는 계좌는 달라야 하고, 금액을 입력해야 해요.";return}
+    var cross=acc(fr).cur!==acc(to).cur,I=cross?intVal("xi"):A;
+    if(!(I>0)){$("xr").textContent="받은 금액을 입력해 주세요.";return}
+    var x=ctx.id&&S.entries[ctx.id]?S.entries[ctx.id]:{id:uid(),created:Date.now()};
+    x.type="xfer";x.date=$("md").value||todayIso();x.acc=fr;x.to=to;x.amount=A;x.amountIn=I;x.memo=$("mm").value.trim();
+    S.entries[x.id]=x;ui.ym=x.date.slice(0,7);save();closeModal();render();
+  }else if(id==="mf-acc"){
+    var a2=acc(ctx.id),n2=$("an2").value.trim();if(!a2||!n2)return;
+    a2.name=n2;a2.init=Math.round(Number($("ai2").value)||0);save();closeModal();render();
+  }else if(id==="mf-adj"){
+    var a3=acc(ctx.id);if(!a3)return;
+    var actual=intVal("aj");if(!isFinite(actual))return;
+    var diff=actual-balances()[a3.id];
+    if(diff!==0){var e4={id:uid(),date:todayIso(),type:"adj",acc:a3.id,amount:diff,memo:"잔액 보정",created:Date.now()};S.entries[e4.id]=e4;save()}
+    closeModal();render();
+  }
+});
+document.addEventListener("keydown",function(ev){if(ev.key==="Escape"&&!$("modal").classList.contains("hidden"))closeModal()});
+$("modal").addEventListener("click",function(ev){if(ev.target===$("modal"))closeModal()});
+
+/* ---------- start ---------- */
+S=load();
+ui.ym=todayIso().slice(0,7);
+render();
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){navigator.serviceWorker.register("sw.js").catch(function(){})}
+})();
+</script>
+</body>
+</html>
